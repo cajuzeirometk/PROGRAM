@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { DashboardView } from './components/DashboardView';
@@ -6,7 +6,10 @@ import { ClientsView } from './components/ClientsView';
 import { FinancesView } from './components/FinancesView';
 import { ProductsView } from './components/ProductsView';
 import { ProjectsView } from './components/ProjectsView';
+import { LoginScreen } from './components/LoginScreen';
+import { ClientArea } from './components/ClientArea';
 import { useDatabase } from './hooks/useDatabase';
+import { useEffect } from 'react';
 
 export type Client = {
   id: number;
@@ -53,6 +56,11 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const { loadData, saveData, isLoading, isSaving, lastSaved } = useDatabase();
   const [dataLoaded, setDataLoaded] = useState(false);
+  
+  // Auth state
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [userEmail, setUserEmail] = useState('');
 
   const [clients, setClients] = useState<Client[]>([
     {
@@ -266,7 +274,39 @@ export default function App() {
     
     return success;
   };
+  
+  // Handle login
+  const handleLogin = (email: string, password: string, admin: boolean) => {
+    setUserEmail(email);
+    setIsAdmin(admin);
+    setIsAuthenticated(true);
+  };
 
+  // Handle logout
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+    setIsAdmin(false);
+    setUserEmail('');
+  };
+
+  // Show login screen if not authenticated
+  if (!isAuthenticated) {
+    return <LoginScreen onLogin={handleLogin} />;
+  }
+
+  // Show client area if authenticated as client
+  if (!isAdmin) {
+    return (
+      <ClientArea 
+        onLogout={handleLogout} 
+        userEmail={userEmail}
+        products={products}
+        projects={projects}
+      />
+    );
+  }
+
+  // Show admin area if authenticated as admin
   const renderView = () => {
     switch (currentView) {
       case 'dashboard':
@@ -286,7 +326,7 @@ export default function App() {
 
   return (
     <div className="flex h-screen bg-gray-50">
-      <Sidebar currentView={currentView} onViewChange={setCurrentView} />
+      <Sidebar currentView={currentView} onViewChange={setCurrentView} onLogout={handleLogout} />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header 
           searchQuery={searchQuery} 

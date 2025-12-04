@@ -1,12 +1,13 @@
-import { LayoutDashboard, Users, DollarSign, Package, Plus, ChevronDown, Briefcase } from 'lucide-react';
+import { LayoutDashboard, Users, DollarSign, Package, Plus, ChevronDown, Briefcase, LogOut } from 'lucide-react';
 import { useState } from 'react';
 
 interface SidebarProps {
   currentView: 'dashboard' | 'clients' | 'finances' | 'products' | 'projects';
   onViewChange: (view: 'dashboard' | 'clients' | 'finances' | 'products' | 'projects') => void;
+  onLogout?: () => void;
 }
 
-export function Sidebar({ currentView, onViewChange }: SidebarProps) {
+export function Sidebar({ currentView, onViewChange, onLogout }: SidebarProps) {
   const [showNewMenu, setShowNewMenu] = useState(false);
 
   const menuItems = [
@@ -96,6 +97,18 @@ export function Sidebar({ currentView, onViewChange }: SidebarProps) {
           </div>
         )}
       </div>
+
+      {onLogout && (
+        <div className="p-3">
+          <button
+            onClick={onLogout}
+            className="w-full flex items-center justify-center gap-2 bg-red-500 hover:bg-red-600 text-white px-4 py-3 rounded-lg transition-colors"
+          >
+            <LogOut className="w-5 h-5" />
+            <span>Sair</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 }
